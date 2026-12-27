@@ -1,0 +1,101 @@
+{
+  "$schema": "./node_modules/office-ext/schema/extension.json",
+  "id": "com.ctoup.onedrive",
+  "prefix": "ctoup_onedrive",
+  "version": "1.0.0",
+  "name": {
+    "en": "OneDrive links",
+    "fr": "Liens OneDrive"
+  },
+  "description": {
+    "en": "Links to OneDrive and SharePoint files show their name, person and date.",
+    "fr": "Les liens vers les fichiers OneDrive et SharePoint montrent leur nom, leur personne et leur date."
+  },
+  "author": "CTO UP",
+  "icon": "link",
+  "gets": [
+    {
+      "en": "A OneDrive link in a card, a page or a message says what it leads to",
+      "fr": "Un lien OneDrive dans une carte, une page ou un message dit où il mène"
+    },
+    {
+      "en": "The search finds files by name and by what they say",
+      "fr": "La recherche trouve les fichiers par leur nom et leur contenu"
+    },
+    {
+      "en": "Each person sees only what they may see there",
+      "fr": "Chaque personne ne voit que ce qu'elle a le droit d'y voir"
+    }
+  ],
+  "category": "connect",
+  "keepsAboutPeople": {
+    "en": "Nothing. Office asks OneDrive, and the maker of this extension receives nothing.",
+    "fr": "Rien. Office interroge OneDrive, et la personne qui a fait cette extension ne reçoit rien."
+  },
+  "pictures": [
+    {
+      "file": "pictures/onedrive-links.png",
+      "alt": {
+        "en": "A OneDrive link in a chat, with its title and its state",
+        "fr": "Un lien OneDrive dans une discussion, avec son titre et son état"
+      }
+    }
+  ],
+  "source": "https://github.com/cto-up/office-ext-onedrive",
+  "provides": {
+    "links": [
+      {
+        "takesOver": "onedrive_files",
+        "tool": "OneDrive",
+        "kinds": [
+          {
+            "takesOver": "onedrive.file",
+            "name": {
+              "en": "Files",
+              "fr": "Fichiers"
+            },
+            "links": [
+              "https://1drv.ms/{kind}/{rest+}",
+              "https://{site}.sharepoint.com/:{kind}:/{rest+}",
+              "https://onedrive.live.com/{rest+}"
+            ],
+            "read": {
+              "path": "/shares/u!{link_b64url}/driveItem",
+              "map": {
+                "id": "$.id",
+                "title": "$.name",
+                "person": "$.lastModifiedBy.user.displayName",
+                "updated": "$.lastModifiedDateTime",
+                "url": "$.webUrl"
+              }
+            },
+            "fields": [
+              {
+                "label": {
+                  "en": "Size",
+                  "fr": "Taille"
+                },
+                "path": "$.size",
+                "type": "number"
+              }
+            ],
+            "search": {
+              "path": "/me/drive/root/search(q='{q}')",
+              "query": {
+                "$top": "20"
+              },
+              "items": "$.value",
+              "map": {
+                "id": "$.id",
+                "title": "$.name",
+                "person": "$.lastModifiedBy.user.displayName",
+                "updated": "$.lastModifiedDateTime",
+                "url": "$.webUrl"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
